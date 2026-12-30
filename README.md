@@ -11,12 +11,12 @@
 
 到 [Releases](https://github.com/jingse06/flyback-power-calculator/releases/latest) 下载：
 
-- **单文件版**：`FlybackPowerCalculator-v1.0.0-win-x64-onefile.exe`  
+- **单文件版**：`FlybackPowerCalculator-v2.0.0-win-x64-onefile.exe`  
   一个 exe 内含完整运行环境，首次运行会自动解压到 `%LOCALAPPDATA%\FlybackPowerCalculator\1.0.0` 并启动。适合直接发给别人。
-- **文件夹版**：`FlybackPowerCalculator-v1.0.0-win-x64.zip`  
+- **文件夹版**：`FlybackPowerCalculator-v2.0.0-win-x64.zip`  
   解压后运行 `反激电源参数计算器.exe`。
 
-两种发布包都是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。
+两种发布包都是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。旧版本 [v1.0.0](https://github.com/jingse06/flyback-power-calculator/releases/tag/v1.0.0) 仍保留在 Releases 中。
 
 ## 功能
 
