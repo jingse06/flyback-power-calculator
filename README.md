@@ -18,6 +18,10 @@
 
 两种发布包都是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。旧版本 [v1.0.0](https://github.com/jingse06/flyback-power-calculator/releases/tag/v1.0.0) 仍保留在 Releases 中。
 
+## 更新记录
+
+- v2.0.0：修复输出电压 50V 时闪退。原因是输入电容过小导致母线最低电压无解、RCD 计算产生 NaN、标准值选型数组越界；现在会改为提示“输入电容过小”，不再崩溃。详见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 功能
 
 - 输入保护与 EMI：保险丝、NTC、压敏电阻、整流桥、输入电解电容、X/Y 电容、放电电阻、共模电感
