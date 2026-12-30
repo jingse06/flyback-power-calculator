@@ -11,15 +11,16 @@
 
 到 [Releases](https://github.com/jingse06/flyback-power-calculator/releases/latest) 下载：
 
-- **单文件版**：`FlybackPowerCalculator-v2.1.0-win-x64-onefile.exe`  
-  一个 exe 内含完整运行环境，首次运行会自动解压到 `%LOCALAPPDATA%\FlybackPowerCalculator\2.1.0` 并启动。适合直接发给别人。
-- **文件夹版**：`FlybackPowerCalculator-v2.1.0-win-x64.zip`  
+- **单文件版**：`FlybackPowerCalculator-v2.1.1-win-x64-onefile.exe`  
+  一个 exe 内含完整运行环境，首次运行会自动解压到 `%LOCALAPPDATA%\FlybackPowerCalculator\2.1.1` 并启动。适合直接发给别人。
+- **文件夹版**：`FlybackPowerCalculator-v2.1.1-win-x64.zip`  
   解压后运行 `反激电源参数计算器.exe`。
 
 两种发布包都是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。旧版本 [v1.0.0](https://github.com/jingse06/flyback-power-calculator/releases/tag/v1.0.0) 仍保留在 Releases 中。
 
 ## 更新记录
 
+- v2.1.1：光耦驱动校核自动给出 R4 E24 标准值优化方案并支持一键应用。详见 [CHANGELOG.md](CHANGELOG.md)。
 - v2.1.0：增加红色“设计不成立”强警告、可点击跳转的检查项、三个改进方案与自动推荐一键应用。详见 [CHANGELOG.md](CHANGELOG.md)。
 - v2.0.0：修复输入电容容量不足、母线能量平衡无解时闪退（典型触发：50V 输出）。50V 不是唯一触发点；默认 176Vac、10µF、2A 输出时约 25V 起就会进入无解区。现在会显示“输入电容过小”的检查警告，不再崩溃。详见 [CHANGELOG.md](CHANGELOG.md)。
 

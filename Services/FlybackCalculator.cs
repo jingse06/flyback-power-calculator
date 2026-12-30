@@ -654,6 +654,29 @@ public static class FlybackCalculator
                 }
             }
         }
+
+        double iLedMax = x.IOptoMax * 1e-3;
+        if (!(iLedActual >= iLedMin && iLedActual <= iLedMax))
+        {
+            double r4FixTarget = Math.Min(Math.Max(x.R4Pref, r4Min), r4Max);
+            double r4Fix = double.NaN;
+            foreach (double candidate in E24)
+            {
+                if (candidate < r4Min - 1e-9 || candidate > r4Max + 1e-9) continue;
+                if (double.IsNaN(r4Fix) ||
+                    Math.Abs(candidate - r4FixTarget) < Math.Abs(r4Fix - r4FixTarget))
+                    r4Fix = candidate;
+            }
+            if (!double.IsNaN(r4Fix))
+            {
+                double iLedFix = r4Vdrop / r4Fix;
+                r.FixOptions.Add(new FixOption(
+                    "调整光耦限流电阻 R4",
+                    $"R4 期望值：{x.R4Pref:0.#}Ω → {r4Fix:0.#}Ω；实际 R4≈{r4Fix:0.#}Ω，LED 电流≈{iLedFix * 1e3:0.##}mA（允许 {iLedMin * 1e3:0.###}~{x.IOptoMax:0.#}mA）。",
+                    "R4Pref", r4Fix, vbulkMinValid));
+            }
+        }
+
         r.Status = $"Po={F(pout, "0.00")}W · Vbulk_min={F(vbulkMinValid ? vbulkMin : double.NaN, "0.0")}V · Lp={F(lpMh, "0.000")}mH · Np/Ns/Naux={npSel}/{nsSel}/{np2Sel}T · {(warnings.Count == 0 ? "全部校核通过" : $"{warnings.Count} 项需检查")}";
         r.KeyMetrics.Add(new KeyMetric("Po 输出功率 (W)", F(pout, "0.00")));
         r.KeyMetrics.Add(new KeyMetric("Pin 输入功率 (W)", F(pin, "0.00")));

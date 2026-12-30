@@ -28,5 +28,5 @@ $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $launcherExe = Get-ChildItem -LiteralPath $launcherOut -Filter "*.exe" | Select-Object -First 1
 Copy-Item -LiteralPath $launcherExe.FullName `
-    -Destination (Join-Path $dist "FlybackPowerCalculator-v2.1.0-win-x64-onefile.exe") -Force
-Write-Output (Join-Path $dist "FlybackPowerCalculator-v2.1.0-win-x64-onefile.exe")
+    -Destination (Join-Path $dist "FlybackPowerCalculator-v2.1.1-win-x64-onefile.exe") -Force
+Write-Output (Join-Path $dist "FlybackPowerCalculator-v2.1.1-win-x64-onefile.exe")
