@@ -11,9 +11,12 @@
 
 到 [Releases](https://github.com/jingse06/flyback-power-calculator/releases/latest) 下载：
 
-`FlybackPowerCalculator-v1.0.0-win-x64.zip`
+- **单文件版**：`FlybackPowerCalculator-v1.0.0-win-x64-onefile.exe`  
+  一个 exe 内含完整运行环境，首次运行会自动解压到 `%LOCALAPPDATA%\FlybackPowerCalculator\1.0.0` 并启动。适合直接发给别人。
+- **文件夹版**：`FlybackPowerCalculator-v1.0.0-win-x64.zip`  
+  解压后运行 `反激电源参数计算器.exe`。
 
-解压后运行 `反激电源参数计算器.exe`。发布包是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。
+两种发布包都是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。
 
 ## 功能
 
@@ -61,6 +64,14 @@ dotnet publish FlybackWinUI3.csproj -c Release -r win-x64 --self-contained true 
 
 或运行 `publish.ps1`。
 
+### 单文件版
+
+```powershell
+.\pack-onefile.ps1
+```
+
+脚本会先发布自包含文件夹，再把它作为内嵌资源打进一个自解压 exe，输出到 `dist\FlybackPowerCalculator-v1.0.0-win-x64-onefile.exe`。
+
 ## 技术栈
 
 - .NET 8
@@ -78,6 +89,8 @@ dotnet publish FlybackWinUI3.csproj -c Release -r win-x64 --self-contained true 
 - `MainWindow.xaml`：界面
 - `MainWindow.xaml.cs`：界面逻辑
 - `Assets/app.ico`：应用图标
+- `SelfExtractLauncher/`：单文件自解压启动器
+- `pack-onefile.ps1`：单文件版打包脚本
 
 ## License
 
