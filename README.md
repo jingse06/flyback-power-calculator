@@ -1,2 +1,84 @@
-# flyback-power-calculator
-输入反激开关电源的工作条件（如输入电压、输出规格、开关频率等），自动计算变压器及关键元器件的选型参数。| Flyback SMPS parameter calculator for component sizing and selection.
+# 反激电源参数计算器
+
+输入反激开关电源的工作条件（输入电压、输出规格、开关频率、设计模式、磁芯参数等），自动计算变压器、RCD、MOS、输出二极管、输出电容、TL431 反馈、限流、OVP 和 Vcc 启动等关键器件的选型参数。
+
+基于 **WinUI 3 / Windows App SDK** 的本地 Windows 桌面应用，左侧填参数，右侧按模块切换查看选型结果。
+
+作者：陈逸飞  
+作者主页：https://github.com/jingse06
+
+## 下载
+
+到 [Releases](https://github.com/jingse06/flyback-power-calculator/releases/latest) 下载：
+
+`FlybackPowerCalculator-v1.0.0-win-x64.zip`
+
+解压后运行 `反激电源参数计算器.exe`。发布包是自包含的，不需要另外安装 .NET 运行时或 Windows App SDK。
+
+## 功能
+
+- 输入保护与 EMI：保险丝、NTC、压敏电阻、整流桥、输入电解电容、X/Y 电容、放电电阻、共模电感
+- 变压器：DCM / CCM 设计、反射电压、电感量、原副边匝数、辅助绕组、气隙、线径与股数、Bmax 校核
+- RCD 钳位吸收：钳位电压、电容、电阻、功率、二极管耐压
+- 主开关 MOSFET：耐压/电流选型、导通与开关损耗估算
+- 输出整流与滤波：输出二极管、输出电解电容、纹波电流、ESR 纹波、假负载
+- 反馈与控制：TL431 分压、光耦驱动、限流电阻、OVP 分压、Vcc 启动电阻/电容
+- 右侧模块按钮：汇总、输入保护、变压器、RCD/MOS、输出、反馈/Vcc
+- 完整 BOM 汇总和逐项计算书
+- 应用图标、作者信息和 GitHub 主页
+
+## 界面
+
+- 左侧导航：设计输入、选型汇总、计算书、使用说明
+- 设计输入页：左侧参数区可上下滚动，右侧结果区按模块切换
+- 参数改动后自动重新计算
+
+## 重新编译
+
+只需要 **.NET 8 SDK**（或更高版本），不需要 Visual Studio：
+
+```powershell
+dotnet build FlybackWinUI3.csproj -c Release -p:Platform=x64
+```
+
+也可以直接运行 `build.ps1`。
+
+如果本机 SDK 只安装在 `%USERPROFILE%\.dotnet8`，`build.ps1` 和 `publish.ps1` 会自动使用它。
+
+### 可选：Visual Studio
+
+需要 XAML 设计器或可视化调试时，可以安装 Visual Studio 2022 Community，并勾选：
+
+- .NET 桌面开发
+- WinUI 应用程序开发 / Windows App SDK 相关组件
+- Windows 11 SDK
+
+## 发布自包含版本
+
+```powershell
+dotnet publish FlybackWinUI3.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishSingleFile=false -p:WindowsAppSDKSelfContained=true -o publish
+```
+
+或运行 `publish.ps1`。
+
+## 技术栈
+
+- .NET 8
+- WinUI 3 / Windows App SDK 2.7.2
+- Microsoft.Windows.SDK.BuildTools 10.0.26100.4948
+- WindowsPackageType=None（免安装 exe）
+- WindowsAppSDKSelfContained=true（发布版本自带 Windows App SDK 运行时）
+
+## 目录
+
+- `Models/DesignInputs.cs`：输入参数
+- `Models/CalcModels.cs`：计算书、BOM 数据结构
+- `Services/InputCatalog.cs`：输入字段定义
+- `Services/FlybackCalculator.cs`：计算核心
+- `MainWindow.xaml`：界面
+- `MainWindow.xaml.cs`：界面逻辑
+- `Assets/app.ico`：应用图标
+
+## License
+
+MIT License，见 [LICENSE](LICENSE)。

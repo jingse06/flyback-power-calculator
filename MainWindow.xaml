@@ -1,0 +1,145 @@
+<Window
+    x:Class="FlybackWinUI3.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="RootGrid">
+        <NavigationView x:Name="NavView"
+                        PaneDisplayMode="Left"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        OpenPaneLength="210"
+                        SelectionChanged="NavView_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="设计输入" Tag="input">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Edit" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="选型汇总" Tag="summary">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="List" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="计算书" Tag="calc">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Document" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="使用说明" Tag="about">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Help" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Grid>
+                <Grid x:Name="InputPage">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="520" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <ScrollViewer x:Name="InputScroll" Grid.Column="0" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                        <StackPanel Margin="20,18,14,28" Spacing="12">
+                            <StackPanel>
+                                <TextBlock Text="设计输入" Style="{StaticResource TitleTextBlockStyle}" />
+                                <TextBlock Text="只改参数，右侧结果自动刷新。默认示例：176~264Vac、5V/2A、67kHz、DCM。"
+                                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="重新计算" Click="Recalc_Click" Style="{StaticResource AccentButtonStyle}" />
+                                <Button Content="恢复默认" Click="Reset_Click" />
+                            </StackPanel>
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="12,9">
+                                <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            </Border>
+                            <StackPanel x:Name="InputGroupsPanel" Spacing="6" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Column="0" Width="1" HorizontalAlignment="Right"
+                            Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="18,18,18,8" Spacing="6">
+                            <TextBlock Text="结果 / 选型" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock Text="选择模块查看对应的元器件选型；左侧参数改动后自动更新。"
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="ModuleButtonsPanel" Orientation="Horizontal" Spacing="6" />
+                            </ScrollViewer>
+                        </StackPanel>
+                        <ScrollViewer x:Name="ResultScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                            <StackPanel x:Name="ResultPanel" Margin="18,4,18,24" Spacing="8" HorizontalAlignment="Stretch" />
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <ScrollViewer x:Name="SummaryScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,22,28,32" Spacing="12">
+                        <TextBlock Text="选型汇总" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock Text="关键指标和 BOM 形式的推荐规格。实际采购前按数据手册核对耐压、电流、功率、温升和安规认证。"
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ItemsControl x:Name="KeyMetricsControl" ItemTemplate="{StaticResource KeyMetricTemplate}" />
+                        <TextBlock Text="元器件选型 / BOM 建议" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,10,0,0" />
+                        <StackPanel x:Name="BomSectionsPanel" Spacing="8" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="CalcScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,22,28,32" Spacing="12">
+                        <TextBlock Text="计算书" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock Text="按模块逐项计算结果；所有数值随左侧设计输入自动更新。"
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel x:Name="CalcSectionsPanel" Spacing="8" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="AboutScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,22,28,32" Spacing="14">
+                        <TextBlock Text="使用说明" Style="{StaticResource TitleTextBlockStyle}" />
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="这是一个本地运行的反激电源参数计算器。" FontWeight="SemiBold" />
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="1. 在「设计输入」页左侧调整输入电压、输出规格、开关频率、设计模式、磁芯参数、输出电容 ESR、反馈与 Vcc 参数。" />
+                                    <LineBreak />
+                                    <Run Text="2. 右侧结果区用模块按钮切换查看输入保护、变压器、RCD/MOS、输出、反馈/Vcc 的选型。" />
+                                    <LineBreak />
+                                    <Run Text="3. 「选型汇总」页给出完整 BOM；「计算书」页给出逐项公式与结果。" />
+                                    <LineBreak />
+                                    <Run Text="4. 默认示例：176~264Vac、5V/2A、67kHz、DCM、EE22（Ae=42mm²）。" />
+                                </TextBlock>
+                                <TextBlock Text="计算口径" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                    <Run Text="输入大电解电容采用能量平衡公式并用二分法由实际 C 求最低母线电压；变压器 DCM 按低线临界、CCM 按高线临界设计；RCD、MOS、输出二极管、输出电容、TL431 反馈、限流、OVP、Vcc 启动均按工程估算公式实现。" />
+                                    <LineBreak />
+                                    <Run Text="EMI 滤波器的 L_CM、C_X、C_Y 与环路补偿 R5/C1 属于经验取值，本工具只做核算；样机阶段按实测波形、纹波、温升和传导发射迭代。" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="作者：陈逸飞" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="作者主页：" VerticalAlignment="Center" />
+                                <HyperlinkButton Content="https://github.com/jingse06"
+                                                 NavigateUri="https://github.com/jingse06"
+                                                 Padding="0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>
