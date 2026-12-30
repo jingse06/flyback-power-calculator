@@ -12,6 +12,8 @@ public sealed record KeyMetric(string Label, string Value);
 
 public sealed record BomRow(string Item, string Need, string Recommend, string Check);
 
+public sealed record FixOption(string Title, string Detail, string Key, double Value, bool Recommended);
+
 public sealed class BomSection
 {
     public string Title { get; set; } = "";
@@ -39,4 +41,7 @@ public sealed class CalcResult
     public List<CalcSection> Sections { get; set; } = new();
     public List<BomSection> BomSections { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
+    public string CriticalWarningTitle { get; set; } = "";
+    public string CriticalWarningMessage { get; set; } = "";
+    public List<FixOption> FixOptions { get; set; } = new();
 }

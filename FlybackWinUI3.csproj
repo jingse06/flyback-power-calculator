@@ -19,7 +19,7 @@
     <Authors>陈逸飞</Authors>
     <RepositoryUrl>https://github.com/jingse06</RepositoryUrl>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>2.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />

@@ -13,7 +13,7 @@ internal static class Program
     [STAThread]
     private static int Main()
     {
-        const string version = "1.0.0";
+        const string version = "2.1.0";
         string localRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "FlybackPowerCalculator", version);

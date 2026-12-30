@@ -15,8 +15,31 @@ public sealed partial class MainWindow : Window
     private CalcResult _result = new();
     private readonly Dictionary<string, NumberBox> _numberBoxes = new();
     private readonly Dictionary<string, ComboBox> _comboBoxes = new();
+    private readonly Dictionary<string, Expander> _calcExpanders = new();
     private readonly List<ToggleButton> _moduleButtons = new();
     private string _activeModule = "summary";
+
+    private static readonly Dictionary<string, string> WarningSections = new()
+    {
+        ["电容容量校核"] = "0 · 基本参数与输入母线",
+        ["最低母线校核"] = "0 · 基本参数与输入母线",
+        ["母线最低电压有效性"] = "0 · 基本参数与输入母线",
+        ["冲击电流校核"] = "1 · 输入保险丝",
+        ["NTC 阻值校核"] = "2 · NTC 热敏电阻",
+        ["压敏电压校核"] = "3 · 压敏电阻 MOV",
+        ["RC 校核"] = "5 · X 电容放电电阻",
+        ["漏电流校核"] = "6 · EMI 滤波器参数核算",
+        ["磁通密度校核"] = "7 · 变压器设计",
+        ["功率一致性校核"] = "7 · 变压器设计",
+        ["MOS 规格校核"] = "9 · 主开关 MOSFET",
+        ["二极管校核"] = "10 · 输出整流二极管",
+        ["输出纹波校核"] = "11 · 输出电解电容",
+        ["分压电流校核"] = "13 · TL431 / 光耦反馈",
+        ["光耦驱动校核"] = "13 · TL431 / 光耦反馈",
+        ["TL431 供电校核"] = "13 · TL431 / 光耦反馈",
+        ["限流点校核"] = "14 · 原边限流电阻",
+        ["启动电阻功耗校核"] = "16 · Vcc 启动与辅助供电"
+    };
 
     public MainWindow()
     {
@@ -158,9 +181,126 @@ public sealed partial class MainWindow : Window
         _result = FlybackCalculator.Calculate(_inputs);
         StatusText.Text = _result.Status;
         KeyMetricsControl.ItemsSource = _result.KeyMetrics;
+        BuildWarningPanel();
         BuildResultView();
         BuildBomView();
         BuildCalcView();
+    }
+
+    private void BuildWarningPanel()
+    {
+        WarningPanel.Children.Clear();
+        if (_result.Warnings.Count == 0 && _result.FixOptions.Count == 0) return;
+
+        bool critical = !string.IsNullOrWhiteSpace(_result.CriticalWarningTitle);
+        var bar = new InfoBar
+        {
+            Title = critical ? _result.CriticalWarningTitle : $"有 {_result.Warnings.Count} 项需要检查",
+            Message = critical
+                ? _result.CriticalWarningMessage
+                : "点击下面的项目可跳转到计算书对应章节。",
+            Severity = critical ? InfoBarSeverity.Error : InfoBarSeverity.Warning,
+            IsOpen = true,
+            IsClosable = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        WarningPanel.Children.Add(bar);
+
+        if (_result.Warnings.Count > 0)
+        {
+            WarningPanel.Children.Add(new TextBlock
+            {
+                Text = "需检查的项目（点击跳转）",
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Margin = new Thickness(0, 4, 0, 0)
+            });
+            foreach (string warning in _result.Warnings)
+            {
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = "⚠ " + warning,
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Padding = new Thickness(10, 7, 10, 7)
+                };
+                button.Click += (_, _) => JumpToWarning(warning);
+                WarningPanel.Children.Add(button);
+            }
+        }
+
+        if (_result.FixOptions.Count > 0)
+        {
+            var recommended = _result.FixOptions.FirstOrDefault(o => o.Recommended);
+            WarningPanel.Children.Add(new TextBlock
+            {
+                Text = recommended is null
+                    ? "改进方案（点击应用）"
+                    : $"自动推荐：{recommended.Title}（点击下方按钮应用）",
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 6, 0, 0)
+            });
+            foreach (var option in _result.FixOptions)
+            {
+                var content = new StackPanel { Spacing = 2 };
+                content.Children.Add(new TextBlock
+                {
+                    Text = (option.Recommended ? "★ 推荐 · " : "") + option.Title,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+                });
+                content.Children.Add(new TextBlock
+                {
+                    Text = option.Detail,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                });
+                var button = new Button
+                {
+                    Content = content,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Padding = new Thickness(10, 8, 10, 8)
+                };
+                if (option.Recommended)
+                    button.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+                button.Click += (_, _) => ApplyFix(option);
+                WarningPanel.Children.Add(button);
+            }
+        }
+    }
+
+    private void ApplyFix(FixOption option)
+    {
+        if (_numberBoxes.TryGetValue(option.Key, out var box))
+        {
+            box.Value = option.Value;
+            return;
+        }
+        Prop(option.Key).SetValue(_inputs, option.Value);
+        Recalculate();
+    }
+
+    private void JumpToWarning(string warning)
+    {
+        int separator = warning.IndexOf('：');
+        string name = separator >= 0 ? warning[..separator] : warning;
+        string section = WarningSections.TryGetValue(name, out var mapped)
+            ? mapped
+            : "0 · 基本参数与输入母线";
+
+        NavView.SelectedItem = NavView.MenuItems[2];
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_calcExpanders.TryGetValue(section, out var expander))
+            {
+                expander.IsExpanded = true;
+                expander.StartBringIntoView();
+            }
+        });
     }
 
     private void BuildModuleButtons()
@@ -305,6 +445,7 @@ public sealed partial class MainWindow : Window
     private void BuildCalcView()
     {
         CalcSectionsPanel.Children.Clear();
+        _calcExpanders.Clear();
         var template = (DataTemplate)Application.Current.Resources["CalcRowTemplate"];
         foreach (var section in _result.Sections)
         {
@@ -323,6 +464,7 @@ public sealed partial class MainWindow : Window
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
             };
             CalcSectionsPanel.Children.Add(expander);
+            _calcExpanders[section.Title] = expander;
         }
     }
 

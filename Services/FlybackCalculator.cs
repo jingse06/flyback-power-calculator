@@ -617,6 +617,43 @@ public static class FlybackCalculator
         r.IrmsP = irmsP;
         r.Bmax = bmaxActual;
         r.FsKHz = x.FsKHz;
+        if (!vbulkMinValid)
+        {
+            r.CriticalWarningTitle = "设计不成立：输入电容容量不足";
+            string reqText = double.IsFinite(cbulkReq) ? $"{cbulkReq:0.#}µF" : "—";
+            r.CriticalWarningMessage =
+                $"C_bulk={x.Cbulk:0.#}µF 小于最小可行值 {cmin:0.##}µF，母线最低电压能量平衡无解。" +
+                $"达到 Vmin={x.VminTarget:0}V 目标约需 {reqText}（推荐标准值 {cbulkSel:0.#}µF）。";
+
+            bool capRecommended = cbulkSel <= 470;
+            r.FixOptions.Add(new FixOption(
+                "增大输入电解电容",
+                $"C_bulk：{x.Cbulk:0.#}µF → {cbulkSel:0.#}µF（E6 标准值），保持 {x.Vout:0.##}V / {x.Iout:0.##}A 输出不变。",
+                "Cbulk", cbulkSel, capRecommended));
+
+            if (double.IsFinite(cbulkReq) && cbulkReq > 0)
+            {
+                double ioutMax = x.Iout * x.Cbulk / cbulkReq;
+                if (ioutMax > 0 && ioutMax < x.Iout)
+                {
+                    ioutMax = Math.Floor(ioutMax * 100) / 100;
+                    r.FixOptions.Add(new FixOption(
+                        "降低输出电流",
+                        $"保持 {x.Vout:0.##}V 和 {x.Cbulk:0.#}µF，Iout ≤ {ioutMax:0.##}A（Pout≈{x.Vout * ioutMax:0.#}W）。",
+                        "Iout", ioutMax, !capRecommended));
+                }
+
+                double voutMax = x.Vout * x.Cbulk / cbulkReq;
+                if (voutMax > 0 && voutMax < x.Vout)
+                {
+                    voutMax = Math.Floor(voutMax * 10) / 10;
+                    r.FixOptions.Add(new FixOption(
+                        "降低输出电压",
+                        $"保持 {x.Iout:0.##}A 和 {x.Cbulk:0.#}µF，Vout ≤ {voutMax:0.#}V（Pout≈{voutMax * x.Iout:0.#}W）。",
+                        "Vout", voutMax, false));
+                }
+            }
+        }
         r.Status = $"Po={F(pout, "0.00")}W · Vbulk_min={F(vbulkMinValid ? vbulkMin : double.NaN, "0.0")}V · Lp={F(lpMh, "0.000")}mH · Np/Ns/Naux={npSel}/{nsSel}/{np2Sel}T · {(warnings.Count == 0 ? "全部校核通过" : $"{warnings.Count} 项需检查")}";
         r.KeyMetrics.Add(new KeyMetric("Po 输出功率 (W)", F(pout, "0.00")));
         r.KeyMetrics.Add(new KeyMetric("Pin 输入功率 (W)", F(pin, "0.00")));
