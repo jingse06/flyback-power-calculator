@@ -52,6 +52,7 @@ public static class FlybackCalculator
 
     private static double SelGe(double x, double[] a)
     {
+        if (double.IsNaN(x)) return a[0];
         if (x <= a[0]) return a[0];
         int i = Array.BinarySearch(a, x);
         if (i >= 0) return a[i];
@@ -61,6 +62,7 @@ public static class FlybackCalculator
 
     private static double SelLe(double x, double[] a)
     {
+        if (double.IsNaN(x)) return a[0];
         if (x <= a[0]) return a[0];
         int i = Array.BinarySearch(a, x);
         if (i >= 0) return a[i];
@@ -70,6 +72,9 @@ public static class FlybackCalculator
 
     private static double SelNearest(double x, double[] a)
     {
+        if (double.IsNaN(x)) return a[0];
+        if (double.IsPositiveInfinity(x)) return a[^1];
+        if (double.IsNegativeInfinity(x)) return a[0];
         if (x <= a[0]) return a[0];
         int i = Array.BinarySearch(a, x);
         if (i >= 0) return a[i];
@@ -146,7 +151,10 @@ public static class FlybackCalculator
             ? double.NaN
             : 2 * pin * (thalf - t1Target) / (vmaxCap * vmaxCap - x.VminTarget * x.VminTarget) * 1e6;
         double cbulkSel = SelGe(cbulkReq, CE6);
-        double vbulkMin = SolveVbulkMin(vmaxCap, x.Cbulk * 1e-6, pin, thalf);
+        double vbulkMinRaw = SolveVbulkMin(vmaxCap, x.Cbulk * 1e-6, pin, thalf);
+        bool vbulkMinValid = vbulkMinRaw > 0.5;
+        // 电容过小时能量平衡无解；计算用降级母线值，并单独报错，避免占空比变成 1 后产生 NaN。
+        double vbulkMin = vbulkMinValid ? vbulkMinRaw : Math.Max(1.0, vmaxCap * 0.2);
         double cbulkVReq = x.Kcb * vpkMax;
         double cbulkVSel = SelGe(cbulkVReq, CAPV);
         double cbulkEnergy = 0.5 * x.Cbulk * 1e-6 * vpkMax * vpkMax;
@@ -167,9 +175,10 @@ public static class FlybackCalculator
         Add("达到目标 Vmin 所需电容", "C=2·Pin·(T-t1)/(Vmax²-Vmin²)", cbulkReq, "µF", "按目标最低母线电压反算");
         Add("输入电容推荐标准值", "向上取 E6", cbulkSel, "µF", "电解电容");
         Add("输入电容实际选用", "C_bulk", x.Cbulk, "µF");
-        Add("实际母线最低电压", "由 C_bulk 迭代求解", vbulkMin, "V", "二分法求能量平衡方程");
+        Add("实际母线最低电压", "由 C_bulk 迭代求解", vbulkMinValid ? vbulkMinRaw : double.NaN, "V", "二分法求能量平衡方程");
         Check("电容容量校核", "C_actual ≥ C_required?", x.Cbulk >= cbulkReq, "低于目标时需增大输入电解电容");
-        Check("最低母线校核", "Vbulk_min_actual ≥ target?", vbulkMin >= x.VminTarget, "低于目标时需增大输入电解电容");
+        Check("最低母线校核", "Vbulk_min_actual ≥ target?", vbulkMinValid && vbulkMinRaw >= x.VminTarget, "低于目标时需增大输入电解电容");
+        Check("母线最低电压有效性", "C_actual > C_min?", vbulkMinValid, "输入电容过小，能量平衡无解；请增大 C_bulk 或降低输出功率");
         Add("输入电容耐压要求", "k_Cbulk·Vac_max·√2", cbulkVReq, "V");
         Add("输入电容推荐耐压", "向上取标准耐压", cbulkVSel, "V");
         Add("输入电容储能", "E=0.5·C·Vpk_max²", cbulkEnergy, "J", "用于 NTC 冲击能量");
@@ -597,7 +606,7 @@ public static class FlybackCalculator
         r.Mode = x.Mode;
         r.Pout = pout;
         r.Pin = pin;
-        r.VbulkMin = vbulkMin;
+        r.VbulkMin = vbulkMinValid ? vbulkMin : double.NaN;
         r.VbulkMax = vbulkMax;
         r.Dmax = dmax;
         r.LpMh = lpMh;
@@ -608,10 +617,10 @@ public static class FlybackCalculator
         r.IrmsP = irmsP;
         r.Bmax = bmaxActual;
         r.FsKHz = x.FsKHz;
-        r.Status = $"Po={F(pout, "0.00")}W · Vbulk_min={F(vbulkMin, "0.0")}V · Lp={F(lpMh, "0.000")}mH · Np/Ns/Naux={npSel}/{nsSel}/{np2Sel}T · {(warnings.Count == 0 ? "全部校核通过" : $"{warnings.Count} 项需检查")}";
+        r.Status = $"Po={F(pout, "0.00")}W · Vbulk_min={F(vbulkMinValid ? vbulkMin : double.NaN, "0.0")}V · Lp={F(lpMh, "0.000")}mH · Np/Ns/Naux={npSel}/{nsSel}/{np2Sel}T · {(warnings.Count == 0 ? "全部校核通过" : $"{warnings.Count} 项需检查")}";
         r.KeyMetrics.Add(new KeyMetric("Po 输出功率 (W)", F(pout, "0.00")));
         r.KeyMetrics.Add(new KeyMetric("Pin 输入功率 (W)", F(pin, "0.00")));
-        r.KeyMetrics.Add(new KeyMetric("Vbulk_min 最低母线 (V)", F(vbulkMin, "0.000")));
+        r.KeyMetrics.Add(new KeyMetric("Vbulk_min 最低母线 (V)", F(vbulkMinValid ? vbulkMin : double.NaN, "0.000")));
         r.KeyMetrics.Add(new KeyMetric("Vbulk_max 最高母线 (V)", F(vbulkMax, "0.000")));
         r.KeyMetrics.Add(new KeyMetric("Dmax 最大占空比", F(dmax, "0.000")));
         r.KeyMetrics.Add(new KeyMetric("Lp 原边电感 (mH)", F(lpMh, "0.000")));
